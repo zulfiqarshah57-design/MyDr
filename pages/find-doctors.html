@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Doctors | My Dr</title>
+    <link rel="stylesheet" href="../src/style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <header id="main-header">
+        <nav class="container">
+            <div class="logo"><a href="../index.html" style="display: flex; align-items: center;"><svg
+                        xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        style="margin-right: 0.5rem;">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="var(--primary-blue)"
+                            stroke="var(--primary-blue)" />
+                        <path d="M12 8v8M8 12h8" stroke="white" stroke-width="2" />
+                    </svg>My<span>Dr</span></a></div>
+            <ul class="nav-links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="specialities.html">Specialities</a></li>
+                <li><a href="find-doctors.html" class="active">Find Doctors</a></li>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+            <div class="header-actions">
+                <a href="book.html" class="btn btn-primary">Book Appointment</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container section">
+        <h1 class="section-title">Find the Best Doctors</h1>
+
+        <div class="search-filters"
+            style="margin-bottom: 3rem; background: #f1f5f9; padding: 2rem; border-radius: 12px; display: flex; gap: 1rem; flex-wrap: wrap;">
+            <input type="text" id="search-input" placeholder="Search by name..."
+                style="flex: 2; padding: 0.8rem 1.5rem; border: 1px solid #ddd; border-radius: 8px; min-width: 250px;">
+            <select id="speciality-filter"
+                style="flex: 1; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; min-width: 150px;">
+                <option value="">All Specialities</option>
+                <!-- JS will populate -->
+            </select>
+            <button id="filter-btn" class="btn btn-primary">Apply Filters</button>
+        </div>
+
+        <div class="doctor-grid" id="doctors-results">
+            <!-- JS will populate results -->
+        </div>
+
+        <div id="no-results" style="display: none; text-align: center; padding: 4rem;">
+            <p style="font-size: 1.2rem; color: #666;">No doctors found matching your criteria.</p>
+        </div>
+    </main>
+
+    <footer id="main-footer">
+        <!-- Same as index.html -->
+        <div class="container footer-bottom">
+            <p>&copy; 2026 My Dr. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../src/data.js"></script>
+    <script>
+
+        const resultsGrid = document.getElementById('doctors-results');
+        const specialitySelect = document.getElementById('speciality-filter');
+        const searchInput = document.getElementById('search-input');
+        const filterBtn = document.getElementById('filter-btn');
+        const noResults = document.getElementById('no-results');
+
+        // Populate specialities
+        specialitySelect.innerHTML += categories.map(cat => `<option value="${cat.id}">${cat.name}</option>`).join('');
+
+        // Initial render
+        const urlParams = new URLSearchParams(window.location.search);
+        const specParam = urlParams.get('speciality');
+        if (specParam) specialitySelect.value = specParam;
+
+        filterDoctors();
+
+        filterBtn.addEventListener('click', filterDoctors);
+
+        function filterDoctors() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const selectedSpec = specialitySelect.value;
+
+            const filtered = doctors.filter(doc => {
+                const matchesSearch = doc.name.toLowerCase().includes(searchTerm);
+                const matchesSpec = !selectedSpec || doc.specialityId === selectedSpec;
+                return matchesSearch && matchesSpec;
+            });
+
+            renderDoctors(filtered);
+        }
+
+        function renderDoctors(list) {
+            if (list.length === 0) {
+                resultsGrid.innerHTML = '';
+                noResults.style.display = 'block';
+                return;
+            }
+            noResults.style.display = 'none';
+            resultsGrid.innerHTML = list.map(doc => `
+                <div class="doctor-card">
+                    <div class="doctor-img">
+                        <img src="${doc.image}" alt="${doc.name}">
+                    </div>
+                    <div class="doctor-info">
+                        <span class="doctor-speciality">${doc.speciality}</span>
+                        <h3 class="doctor-name">${doc.name}</h3>
+                        <div class="doctor-meta">
+                            <span>⭐ ${doc.rating.toFixed(1)}</span>
+                            <span>Exp: ${doc.experience} Years</span>
+                        </div>
+                        <div class="doctor-meta">
+                            <span>Fee: Rs. ${doc.fee}</span>
+                        </div>
+                        <a href="doctor-profile.html?id=${doc.id}" class="btn btn-primary" style="width: 100%">View Profile</a>
+                    </div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+
+</html>
